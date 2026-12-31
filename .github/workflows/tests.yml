@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 3
     strategy:
       matrix:
-        python-version: [3.9]
+        python-version: [3.12]
         os: ["ubuntu-latest"]
     steps:
       - uses: actions/checkout@v3
