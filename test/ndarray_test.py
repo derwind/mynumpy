@@ -12,14 +12,17 @@ class TestNdArray(unittest.TestCase):
 
     def test_create_ndarray(self):
         a = xp.ndarray(3)
+        self.assertTrue(isinstance(a.data, list))
         self.assertEqual(len(a.tolist()), 3)
 
         a = xp.ndarray((3,))
+        self.assertTrue(isinstance(a.data, list))
         self.assertEqual(len(a.tolist()), 3)
 
     def test_create(self):
         data = 3
         a = xp.array(data)
+        self.assertTrue(isinstance(a.data, int))
         self.assertEqual(data, a.tolist())
 
         data = [1, 2, 3]
