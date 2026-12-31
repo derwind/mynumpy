@@ -414,33 +414,30 @@ class ndarray:
     def copy(self) -> ndarray:
         return ndarray(self.shape, self.dtype, copy.deepcopy(self.data))
 
-    def tolist(self) -> list[Numbers]:
+    def tolist(self) -> Numbers | list[Numbers]:
         return copy.deepcopy(self.data)
 
     @classmethod
     def _flatten(
         cls, data: Numbers | list[Numbers], dtype: type | None = None
     ) -> list[Numbers]:
-        def walk(data, list_, dtype=None):
-            if not isinstance(data, list):
-                if dtype is not None:
-                    data = dtype(data)
-                list_.append(data)
-                return list_
-            for subdata in data:
-                list_ = walk(subdata, list_, dtype)
-            return list_
+        def _conv(v, dtype=None):
+            if dtype is not None:
+                return dtype(v)
+            return v
 
-        return walk(data, [], dtype)
+        if not isinstance(data, list):
+            return [_conv(data, dtype)]
+        return [_conv(v, dtype) for v in data]
 
     def flatten(self) -> ndarray:
         data = ndarray._flatten(self.data)
         return ndarray(calc_shape(data), self.dtype, data)
 
-    def _reshape(self, shape, *args) -> list[Numbers]:
-        def split_list(l, n):
-            for idx in range(0, len(l), n):
-                yield l[idx : idx + n]
+    def _reshape(self, shape, *args) -> Numbers | list[Numbers]:
+        #def split_list(l, n):
+        #    for idx in range(0, len(l), n):
+        #        yield l[idx : idx + n]
 
         if len(args) > 0:
             shape = [shape] + list(args)
@@ -451,6 +448,8 @@ class ndarray:
 
         if not shape and self.size == 1:
             return self.item()
+
+        return self.data
 
         auto_dim = None
         for i, dim in enumerate(shape):
@@ -489,8 +488,10 @@ class ndarray:
         return data
 
     def reshape(self, shape, *args) -> ndarray:
-        data = self._reshape(shape, *args)
-        return ndarray(calc_shape(data), self.dtype, data)
+        #data = self._reshape(shape, *args)
+        self._shape = calc_shape(self.data)
+        return self
+        #return ndarray(calc_shape(data), self.dtype, data)
 
     def item(self) -> Numbers:
         if is_number(self.data):
